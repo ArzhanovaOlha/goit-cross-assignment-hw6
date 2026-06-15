@@ -21,6 +21,7 @@ import CoffeeCard from '../components/CoffeeCard';
 import { SCREENS } from '../navigation/SCREENS';
 import type { HomeStackParamList, CoffeeItem } from '../navigation/types';
 import { fetchCoffeeMenu, type ApiCoffeeItem } from '../api';
+import { useAppSelector } from '../store/store';
 
 const CATEGORIES = [
   { id: 'all',       label: 'All Coffee' },
@@ -49,7 +50,10 @@ function mapApiItem(apiItem: ApiCoffeeItem): CoffeeItem {
 type Props = NativeStackScreenProps<HomeStackParamList, typeof SCREENS.HOME>;
 
 export default function HomeScreen({ navigation }: Props) {
-  const [cartCount] = useState(2);
+  // Total quantity across all cart items, read from Redux store
+  const cartCount = useAppSelector(state =>
+    state.cart.reduce((sum, item) => sum + item.quantity, 0),
+  );
 
   // API data state
   const [items, setItems] = useState<CoffeeItem[]>([]);

@@ -18,6 +18,8 @@ import CustomButton from '../components/CustomButton';
 import { HeartIcon, StarIcon } from '../components/Icons';
 import { SCREENS } from '../navigation/SCREENS';
 import type { HomeStackParamList } from '../navigation/types';
+import { useAppDispatch } from '../store/store';
+import { addItem } from '../store/cartSlice';
 
 type Props = NativeStackScreenProps<HomeStackParamList, typeof SCREENS.COFFEE_DETAILS>;
 
@@ -33,6 +35,7 @@ export default function CoffeeDetailsScreen({ route, navigation }: Props) {
   const params = route.params;
   const [selectedSize, setSelectedSize] = useState('M');
   const [favourite, setFavourite] = useState(params?.isFavourite ?? false);
+  const dispatch = useAppDispatch();
 
   // Task 5 error handling: navigate back if params are missing
   if (!params) {
@@ -116,7 +119,23 @@ export default function CoffeeDetailsScreen({ route, navigation }: Props) {
               <Text style={styles.price}>$ {finalPrice.toFixed(2)}</Text>
             </View>
             <View style={styles.ctaWrapper}>
-              <CustomButton title="Buy Now" icon="🛒" onPress={() => {}} />
+              <CustomButton
+                title="Buy Now"
+                icon="🛒"
+                onPress={() => {
+                  // Add the selected size/price variant to the Redux cart store
+                  dispatch(addItem({
+                    cartItemId: `${params.id}_${selectedSize}`,
+                    id: params.id,
+                    name: params.name,
+                    type: params.type,
+                    size: selectedSize,
+                    price: finalPrice,
+                    imageUrl: params.imageUrl,
+                  }));
+                  navigation.navigate(SCREENS.CART);
+                }}
+              />
             </View>
           </View>
         </View>
